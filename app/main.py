@@ -25,10 +25,11 @@ from app.security import router as auth_router
 def create_app():
     app = FastAPI(title="DEFITEX RecruitAI", version="0.1.0")
     cfg = settings()
+    origins = [o.strip().rstrip("/") for o in cfg.frontend_origin.split(",") if o.strip()]
     app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[cfg.frontend_origin],
+        allow_origins=origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "X-CSRF-Token"],

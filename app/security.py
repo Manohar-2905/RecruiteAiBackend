@@ -39,14 +39,17 @@ def verify_password(encoded: str, password: str) -> bool:
 
 
 def check_origin(request: Request):
-    origin = request.headers.get("origin")
-    expected = settings().frontend_origin
-    if origin == expected:
+    origin = (request.headers.get("origin") or "").rstrip("/")
+    allowed = [o.strip().rstrip("/") for o in settings().frontend_origin.split(",") if o.strip()]
+    if origin in allowed:
         return
-    if not settings().cookie_secure and origin in {
-        expected.replace("://localhost:", "://127.0.0.1:"),
-        expected.replace("://127.0.0.1:", "://localhost:"),
-    }:
+    if not settings().cookie_secure and any(
+        origin in {
+            item.replace("://localhost:", "://127.0.0.1:"),
+            item.replace("://127.0.0.1:", "://localhost:"),
+        }
+        for item in allowed
+    ):
         return
     raise AppError(403, "invalid_origin", "Request origin is not permitted")
 
